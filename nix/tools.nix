@@ -2,10 +2,10 @@
 rec {
   node = stdenvNoCC.mkDerivation {
     pname = "paperlight-node";
-    version = "24.22.1";
+    version = "24.22.3";
     src = fetchurl {
-      url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz";
-      sha256 = "89c682593d76cd44233fa53b1563264e7de9cbb189cad169135c5b4fadfbc0a7";
+      url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz";
+      sha256 = "ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd";
     };
     installPhase = ''
       mkdir -p "$out"

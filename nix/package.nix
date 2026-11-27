@@ -1,20 +1,20 @@
 { lib, stdenv, cctools, fetchurl, krb5, nodejs, python3, git, pkg-config, jq, unzip, sqlite, zstd, cacert, tools, src, pnpmDeps, languages, pdf, icon, revision }:
 let
   electron = fetchurl {
-    url = "https://github.com/electron/electron/releases/download/v43.8.6/electron-v43.8.6-darwin-arm64.zip";
-    sha256 = "dd3ef1cf749e11f4426a1b5fb203bff1dbbc8cd589f43c46423ee40a87371390";
+    url = "https://github.com/electron/electron/releases/download/v43.8.13/electron-v43.8.13-darwin-arm64.zip";
+    sha256 = "82ed76b2e3e1c8c670e135e081aa6e3b72015e72b3829cc88427c272e5489d5e";
   };
   electronHeaders = fetchurl {
-    url = "https://electronjs.org/headers/v43.8.6/node-v43.8.6-headers.tar.gz";
-    hash = "sha256-Gr0Mfe47HdCsFS/hBTnZrwKMy9dXme5PfzbSb+O45c4=";
+    url = "https://electronjs.org/headers/v43.8.13/node-v43.8.13-headers.tar.gz";
+    hash = "sha256-g+d94DHa05wCOotQFJuTgrQ9ryDs+qKRqMvNAuo0rhw=";
   };
   nodeHeaders = fetchurl {
-    url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-headers.tar.gz";
-    sha256 = "322e0a27db9088093ab8347bdc8c7e0aaa21dc9ed548390bf06b394494c09267";
+    url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-headers.tar.gz";
+    sha256 = "bc93bde109befc916a62348caae708a48f9550150d786398fea2d773607c18da";
   };
   electronTypes = fetchurl {
-    url = "https://github.com/electron/electron/releases/download/v43.8.6/electron.d.ts";
-    hash = "sha256-/YrqurSiJz0srGWObYp/pZNMxhg3Dk2yPrTT/SR+SIo=";
+    url = "https://github.com/electron/electron/releases/download/v43.8.13/electron.d.ts";
+    hash = "sha256-1DL9VpCgU8jg2C9SiXTQ222+OO64Z/35Vqy45wGxF7Q=";
   };
   ripgrep = fetchurl {
     url = "https://github.com/microsoft/ripgrep-prebuilt/releases/download/v15.0.1/ripgrep-v15.0.1-aarch64-apple-darwin.tar.gz";
@@ -37,8 +37,10 @@ let
     "workbench.activityBar.location" = "hidden";
     "terminal.integrated.tabs.enabled" = false;
     "workbench.editorAssociations" = {
+      "*.pdf" = "paperlight.pdf";
       "*.{md,mkd,mkdn,mdwn,mdown,markdown,markdn,mdtxt,mdtext,litcoffee,ron,ronn,workbook}" = "vscode.markdown.editor";
     };
+    "markdown.editor.initialMode" = "edit";
     "markdown.copyFiles.destination" = { "**/*" = "img/"; };
     "markdown.copyFiles.overwriteBehavior" = "nameIncrementally";
   };
@@ -80,21 +82,21 @@ stdenv.mkDerivation {
     export HOME="$TMPDIR/home"
     export XDG_CACHE_HOME="$HOME/.cache"
     export npm_config_devdir="$TMPDIR/node-gyp"
-    export PAPERLIGHT_ELECTRON_ARCHIVE="$TMPDIR/electron-v43.8.6-darwin-arm64.zip"
+    export PAPERLIGHT_ELECTRON_ARCHIVE="$TMPDIR/electron-v43.8.13-darwin-arm64.zip"
     cp ${electron} "$PAPERLIGHT_ELECTRON_ARCHIVE"
-    mkdir -p "$HOME" "$TMPDIR/pnpm-store" "$npm_config_devdir/43.8.6" "$npm_config_devdir/24.22.1"
+    mkdir -p "$HOME" "$TMPDIR/pnpm-store" "$npm_config_devdir/43.8.13" "$npm_config_devdir/24.22.3"
     tar --zstd -xf ${pnpmDeps}/pnpm-store.tar.zst -C "$TMPDIR/pnpm-store"
     chmod -R u+w "$TMPDIR/pnpm-store"
     if test -f "$TMPDIR/pnpm-store/v11/index.db.sql"; then
       sqlite3 "$TMPDIR/pnpm-store/v11/index.db" < "$TMPDIR/pnpm-store/v11/index.db.sql"
     fi
     export pnpm_config_store_dir="$TMPDIR/pnpm-store"
-    tar -xzf ${electronHeaders} --strip-components=1 -C "$npm_config_devdir/43.8.6"
-    tar -xzf ${nodeHeaders} --strip-components=1 -C "$npm_config_devdir/24.22.1"
+    tar -xzf ${electronHeaders} --strip-components=1 -C "$npm_config_devdir/43.8.13"
+    tar -xzf ${nodeHeaders} --strip-components=1 -C "$npm_config_devdir/24.22.3"
     chmod -R u+w "$npm_config_devdir"
-    cp build/npm/gyp/custom-headers/* "$npm_config_devdir/43.8.6/include/node/"
-    printf '11\n' > "$npm_config_devdir/43.8.6/installVersion"
-    printf '11\n' > "$npm_config_devdir/24.22.1/installVersion"
+    cp -R build/npm/headers/. "$npm_config_devdir/43.8.13/include/node/"
+    printf '11\n' > "$npm_config_devdir/43.8.13/installVersion"
+    printf '11\n' > "$npm_config_devdir/24.22.3/installVersion"
     mkdir -p "$TMPDIR/bin"
     ln -s ${nodejs}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js "$TMPDIR/bin/node-gyp"
     ln -s ${stdenv.cc}/bin/clang "$TMPDIR/bin/gcc"

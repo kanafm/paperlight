@@ -18,9 +18,9 @@
           src = self;
           pnpm = tools.pnpm;
           fetcherVersion = 5;
-          hash = "sha256-Mb+TjC3CS3W7pP03Wzy/D/hoxKX4utDmCp10JJDGOEg=";
+          hash = "sha256-OdkP+3q7M37SEEY04Ex67Qf++C5AraO5F+mZFHLthbk=";
           postInstall = ''
-            for root in build remote remote/web extensions/copilot build/npm/gyp; do
+            for root in build remote; do
               pnpm --dir "$root" install --ignore-scripts --frozen-lockfile --force
             done
           '';
