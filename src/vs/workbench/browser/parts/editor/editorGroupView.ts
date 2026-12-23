@@ -1782,10 +1782,10 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		// optimization, this group (if active) would first trigger a active editor change
 		// event because it became empty, only to then trigger another one when the next
 		// group gets active.
-		const closeEmptyGroup = this.groupsView.partOptions.closeEmptyGroups;
+		const closeEmptyGroup = this.groupsView.partOptions.closeEmptyGroups && (this.isHiddenByProject || this.groupsView.groups.some(group => group !== this && !group.isHiddenByProject));
 		if (closeEmptyGroup && this.active && this.count === 1) {
 			const mostRecentlyActiveGroups = this.groupsView.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
-			const nextActiveGroup = mostRecentlyActiveGroups[1]; // [0] will be the current one, so take [1]
+			const nextActiveGroup = mostRecentlyActiveGroups.find(group => group !== this && !group.isHiddenByProject);
 			if (nextActiveGroup) {
 				if (restoreFocus) {
 					nextActiveGroup.focus();
@@ -2310,6 +2310,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#endregion
 
 	//#region Locking
+
+	isHiddenByProject = false;
 
 	get isLocked(): boolean {
 		return this.model.isLocked;

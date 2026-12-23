@@ -376,6 +376,8 @@ export interface IEditorPaneTitleMenu {
  */
 export interface IEditorGroupView extends IDisposable, ISerializableView, IEditorGroup {
 
+	isHiddenByProject?: boolean;
+
 	readonly onDidFocus: Event<void>;
 
 	readonly onWillOpenEditor: Event<IEditorWillOpenEvent>;

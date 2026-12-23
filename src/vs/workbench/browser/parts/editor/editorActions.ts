@@ -604,7 +604,9 @@ abstract class AbstractCloseAllAction extends Action2 {
 		// for editors around that have been opened in this visually first group.
 		const groups = editorGroupService.getGroups(GroupsOrder.GRID_APPEARANCE);
 		for (let i = groups.length - 1; i >= 0; i--) {
-			groupsToClose.push(groups[i]);
+			if (!groups[i].isHiddenByProject) {
+				groupsToClose.push(groups[i]);
+			}
 		}
 
 		return groupsToClose;
@@ -626,8 +628,10 @@ abstract class AbstractCloseAllAction extends Action2 {
 		const dirtyAutoSaveOnWindowChangeEditors = new Set<IEditorIdentifier>();
 		const editorsWithCustomConfirm = new Map<string /* typeId */, Set<IEditorIdentifier>>();
 
+		const groups = this.groupsToClose(editorGroupService);
+		const groupIds = new Set(groups.map(group => group.id));
 		for (const { editor, groupId } of editorService.getEditors(EditorsOrder.SEQUENTIAL, { excludeSticky: this.excludeSticky })) {
-			if (editor.hasCapability(EditorInputCapabilities.CannotClose)) {
+			if (!groupIds.has(groupId) || editor.hasCapability(EditorInputCapabilities.CannotClose)) {
 				continue;
 			}
 
@@ -745,7 +749,7 @@ abstract class AbstractCloseAllAction extends Action2 {
 		// save or revert and still reports dirty, the editor part makes
 		// sure to bring up another confirm dialog for those editors
 		// specifically.
-		return this.doCloseAll(editorGroupService);
+		return this.doCloseAll(editorGroupService, groups);
 	}
 
 	private revertEditors(editorService: IEditorService, logService: ILogService, progressService: IProgressService, editors: IEditorIdentifier[]): Promise<void> {
@@ -795,8 +799,8 @@ abstract class AbstractCloseAllAction extends Action2 {
 
 	protected abstract get excludeSticky(): boolean;
 
-	protected async doCloseAll(editorGroupService: IEditorGroupsService): Promise<void> {
-		await Promise.all(this.groupsToClose(editorGroupService).map(group => group.closeAllEditors({ excludeSticky: this.excludeSticky })));
+	protected async doCloseAll(editorGroupService: IEditorGroupsService, groups: IEditorGroup[]): Promise<void> {
+		await Promise.all(groups.map(group => group.closeAllEditors({ excludeSticky: this.excludeSticky })));
 	}
 }
 
@@ -843,11 +847,11 @@ export class CloseAllEditorGroupsAction extends AbstractCloseAllAction {
 		return false; // the intent to close groups means, even sticky are included
 	}
 
-	protected override async doCloseAll(editorGroupService: IEditorGroupsService): Promise<void> {
-		await super.doCloseAll(editorGroupService);
+	protected override async doCloseAll(editorGroupService: IEditorGroupsService, groups: IEditorGroup[]): Promise<void> {
+		await super.doCloseAll(editorGroupService, groups);
 
-		for (const groupToClose of this.groupsToClose(editorGroupService)) {
-			if (groupToClose.count === 0) {
+		for (const groupToClose of groups) {
+			if (groupToClose.count === 0 && editorGroupService.getGroup(groupToClose.id)) {
 				editorGroupService.removeGroup(groupToClose);
 			}
 		}
@@ -870,7 +874,7 @@ export class CloseEditorsInOtherGroupsAction extends Action2 {
 
 		const groupToSkip = context ? editorGroupService.getGroup(context.groupId) : editorGroupService.activeGroup;
 		await Promise.all(editorGroupService.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).map(async group => {
-			if (groupToSkip && group.id === groupToSkip.id) {
+			if (group.isHiddenByProject || group.id === groupToSkip?.id) {
 				return;
 			}
 

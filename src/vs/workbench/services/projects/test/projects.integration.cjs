@@ -57,12 +57,24 @@ exports.run = async () => {
 		await vscode.commands.executeCommand('undo');
 		assert.equal(first.getText(), 'first\nsecond\nthird\n');
 		await first.save();
+		await command('select', beta);
+		await until(() => vscode.window.activeTextEditor?.document, value => value === other, 'other project editor');
+		await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+		await until(() => vscode.window.tabGroups.activeTabGroup.tabs.length, count => count === 0, 'empty project');
+		assert.equal((await command('list')).find(project => project.active).name, 'Beta');
+		await vscode.window.showTextDocument(other.uri);
+		await command('select', alpha);
+		await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+		await until(() => vscode.window.tabGroups.activeTabGroup.tabs.length, count => count === 0, 'closed splits');
+		assert.equal((await command('list')).find(project => project.active).name, 'Session Name');
+		await command('select', beta);
+		await until(() => vscode.window.activeTextEditor?.document.uri.toString(), value => value === other.uri.toString(), 'preserved hidden editor');
 		assert.equal(await command('close', beta), true);
 		assert.deepEqual((await command('list')).map(project => project.name), ['Session Name']);
 		assert.equal(vscode.workspace.workspaceFolders.length, 1);
 		assert.equal(await command('close', alpha), true);
 		assert.deepEqual(await command('list'), []);
-		console.log('PASS project lifecycle, session-only workspace, rename, reorder, dirty buffers, undo, selected editor, and splits');
+		console.log('PASS project lifecycle, session-only workspace, rename, reorder, dirty buffers, undo, selected editor, splits, and project-scoped closing');
 	} finally {
 		await fs.rm(root, { recursive: true, force: true });
 	}

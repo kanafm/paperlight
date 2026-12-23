@@ -1102,6 +1102,7 @@ export interface IEditorGroup {
 	 * is opened.
 	 */
 	readonly isLocked: boolean;
+	readonly isHiddenByProject?: boolean;
 
 	/**
 	 * The number of sticky editors in this group.

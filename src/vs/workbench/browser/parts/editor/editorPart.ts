@@ -905,43 +905,18 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
 
 	removeGroup(group: IEditorGroupView | GroupIdentifier, preserveFocus?: boolean): void {
 		const groupView = this.assertGroupView(group);
-		if (this.count === 1) {
-			return; // Cannot remove the last root group
+		const nextActiveGroup = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).find(other => other !== groupView && !other.isHiddenByProject);
+		if (!nextActiveGroup) {
+			return;
 		}
 
-		// Remove empty group
-		if (groupView.isEmpty) {
-			this.doRemoveEmptyGroup(groupView, preserveFocus);
+		if (!groupView.isEmpty) {
+			this.mergeGroup(groupView, nextActiveGroup);
+			return;
 		}
 
-		// Remove group with editors
-		else {
-			this.doRemoveGroupWithEditors(groupView);
-		}
-	}
-
-	private doRemoveGroupWithEditors(groupView: IEditorGroupView): void {
-		const mostRecentlyActiveGroups = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
-
-		let lastActiveGroup: IEditorGroupView;
-		if (this._activeGroup === groupView) {
-			lastActiveGroup = mostRecentlyActiveGroups[1];
-		} else {
-			lastActiveGroup = mostRecentlyActiveGroups[0];
-		}
-
-		// Removing a group with editors should merge these editors into the
-		// last active group and then remove this group.
-		this.mergeGroup(groupView, lastActiveGroup);
-	}
-
-	private doRemoveEmptyGroup(groupView: IEditorGroupView, preserveFocus?: boolean): void {
 		const restoreFocus = !preserveFocus && this.shouldRestoreFocus(this.container);
-
-		// Activate next group if the removed one was active
 		if (this._activeGroup === groupView) {
-			const mostRecentlyActiveGroups = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
-			const nextActiveGroup = mostRecentlyActiveGroups[1]; // [0] will be the current group we are about to dispose
 			this.doSetGroupActive(nextActiveGroup);
 		}
 
@@ -1594,7 +1569,9 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
 	}
 
 	setGroupVisible(group: IEditorGroupView, visible: boolean): void {
-		this.gridWidget.setViewVisible(this.assertGroupView(group.id), visible);
+		const view = this.assertGroupView(group.id);
+		view.isHiddenByProject = !visible;
+		this.gridWidget.setViewVisible(view, visible);
 	}
 
 	setBoundarySashes(sashes: IBoundarySashes): void {
