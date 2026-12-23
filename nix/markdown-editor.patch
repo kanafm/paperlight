@@ -16,17 +16,17 @@
  	) {
  		super();
  		this.#extensionUri = extensionUri;
-@@ -486,6 +488,9 @@
+@@ -492,6 +494,9 @@
  			return false;
  		}
- 		const initialMode = vscode.workspace.getConfiguration('markdown.editor').get<'read' | 'edit'>('initialMode', 'read');
+ 		const configuredInitialMode = vscode.workspace.getConfiguration('markdown.editor').get<'read' | 'edit'>('initialMode', 'read');
 +		if (!this.persistReadonly) {
-+			return this.#sessionReadonly ?? (initialMode !== 'edit');
++			return this.#sessionReadonly ?? (configuredInitialMode !== 'edit');
 +		}
- 		return this.#globalState.get(MarkdownEditorProvider.#readonlyStateKey, initialMode !== 'edit');
+ 		return this.#globalState.get(MarkdownEditorProvider.#readonlyStateKey, configuredInitialMode !== 'edit');
  	}
  
-@@ -708,7 +713,11 @@
+@@ -719,7 +724,11 @@
  				}
  				userReadonly = message.readonly;
  				telemetry?.session.setMode(isEffectiveReadonly() ? 'read' : 'edit');

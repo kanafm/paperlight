@@ -21,6 +21,6 @@
  	if (!property.trim()) {
 --- a/src/vs/platform/environment/common/environmentService.ts
 +++ b/src/vs/platform/environment/common/environmentService.ts
-@@ -264 +264 @@
+@@ -270 +270 @@
 -	get useInMemorySecretStorage(): boolean { return !!this.args['use-inmemory-secretstorage']; }
 +	get useInMemorySecretStorage(): boolean { return !!this.productService.useInMemorySecretStorage || !!this.args['use-inmemory-secretstorage']; }

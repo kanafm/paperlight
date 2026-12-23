@@ -33,6 +33,8 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { GettingStartedAccessibleView } from './gettingStartedAccessibleView.js';
+import { logLevelUpWalkthroughTrigger, openLevelUpInsteadOfWalkthrough } from '../../chat/browser/levelUp/levelUpWalkthrough.js';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 
 export * as icons from './gettingStartedIcons.js';
 
@@ -61,6 +63,7 @@ registerAction2(class extends Action2 {
 	) {
 		const editorService = accessor.get(IEditorService);
 		const commandService = accessor.get(ICommandService);
+		const walkthroughsService = accessor.get(IWalkthroughsService);
 
 		const toSide = typeof optionsOrToSide === 'object' ? optionsOrToSide.toSide : optionsOrToSide;
 		const inactive = typeof optionsOrToSide === 'object' ? optionsOrToSide.inactive : false;
@@ -68,6 +71,19 @@ registerAction2(class extends Action2 {
 
 		if (walkthroughID) {
 			const selectedCategory = typeof walkthroughID === 'string' ? walkthroughID : walkthroughID.category;
+
+			if (openLevelUpInsteadOfWalkthrough(accessor, selectedCategory)) {
+				return;
+			}
+
+			// A walkthrough that is its own editor opens it instead
+			const walkthrough = walkthroughsService.getWalkthroughs().find(walkthrough => walkthrough.id === selectedCategory);
+			if (walkthrough?.command) {
+				walkthroughsService.markWalkthroughOpened(selectedCategory);
+				commandService.executeCommand(walkthrough.command, ...walkthrough.commandArgs ?? []);
+				return;
+			}
+
 			let selectedStep: string | undefined;
 			if (typeof walkthroughID === 'object' && 'category' in walkthroughID && 'step' in walkthroughID) {
 				selectedStep = `${walkthroughID.category}#${walkthroughID.step}`;
@@ -224,6 +240,7 @@ registerAction2(class extends Action2 {
 		const quickInputService = accessor.get(IQuickInputService);
 		const gettingStartedService = accessor.get(IWalkthroughsService);
 		const extensionService = accessor.get(IExtensionService);
+		logLevelUpWalkthroughTrigger(accessor.get(ITelemetryService));
 
 		const disposables = new DisposableStore();
 		const quickPick = disposables.add(quickInputService.createQuickPick());
@@ -299,6 +316,7 @@ configurationRegistry.registerConfiguration({
 		},
 		'workbench.startupEditor': {
 			'scope': ConfigurationScope.RESOURCE,
+			'restricted': true,
 			'type': 'string',
 			'enum': ['none', 'welcomePage', 'readme', 'newUntitledFile', 'welcomePageInEmptyWorkbench', 'terminal'],
 			'enumDescriptions': [

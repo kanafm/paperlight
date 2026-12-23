@@ -18,7 +18,8 @@
           src = self;
           pnpm = tools.pnpm;
           fetcherVersion = 5;
-          hash = "sha256-OdkP+3q7M37SEEY04Ex67Qf++C5AraO5F+mZFHLthbk=";
+          hash = "sha256-GmBxsR6R5nkOZD2iQJ58DDWPHHJSFHIqqo/v6IdSvRU=";
+          prePnpmInstall = "export pnpm_config_force_ignores_platform=false pnpm_config_network_concurrency=16";
           postInstall = ''
             for root in build remote; do
               pnpm --dir "$root" install --ignore-scripts --frozen-lockfile --force

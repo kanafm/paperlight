@@ -109,6 +109,7 @@ function getIncludeExcludeDisplayValue(element: SettingsTreeSettingElement): IIn
 					data: key
 				},
 				sibling,
+				isDefault: !element.isConfigured || !Object.hasOwn(element.scopeValue ?? {}, key),
 				elementType: element.valueType,
 				source
 			};
@@ -1076,6 +1077,7 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		template.indicatorsLabel.updateWorkspaceTrust(element);
 		template.indicatorsLabel.updateSyncIgnored(element, this.ignoredSettings);
 		template.indicatorsLabel.updateDefaultOverrideIndicator(element);
+		template.indicatorsLabel.updateManagedDefaultIndicator(element);
 		template.indicatorsLabel.updatePreviewIndicator(element);
 		template.indicatorsLabel.updateAdvancedIndicator(element);
 		template.elementDisposables.add(this.onDidChangeIgnoredSettings(() => {
@@ -1243,6 +1245,11 @@ export class SettingComplexRenderer extends AbstractSettingRenderer implements I
 		template.button.textContent = isLanguageTagSetting
 			? editLanguageSettingLabel
 			: SettingComplexRenderer.EDIT_IN_JSON_LABEL;
+		if (!isLanguageTagSetting && dataElement.isAgentsReadOnly) {
+			DOM.hide(template.button);
+		} else {
+			DOM.show(template.button);
+		}
 
 		const onClickOrKeydown = (e: UIEvent) => {
 			if (isLanguageTagSetting) {
@@ -1568,6 +1575,7 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 					isDefined(objectPatternProperties)
 				)
 				: true,
+			isReadOnly: dataElement.isAgentsReadOnly,
 			keySuggester: createObjectKeySuggester(dataElement),
 			valueSuggester: createObjectValueSuggester(dataElement),
 			propertyNames
@@ -1661,7 +1669,8 @@ class SettingBoolObjectRenderer extends AbstractSettingObjectRenderer implements
 		const { key } = dataElement.setting;
 
 		template.objectCheckboxWidget!.setValue(items, {
-			settingKey: key
+			settingKey: key,
+			isReadOnly: dataElement.isAgentsReadOnly
 		});
 
 		template.context = dataElement;
@@ -1698,23 +1707,25 @@ abstract class SettingIncludeExcludeRenderer extends AbstractSettingRenderer imp
 		if (template.context) {
 			const newValue = { ...template.context.scopeValue };
 
-			// first delete the existing entry, if present
 			if (e.type !== 'add') {
-				if (e.originalItem.value.data.toString() in template.context.defaultValue) {
-					// delete a default by overriding it
-					newValue[e.originalItem.value.data.toString()] = false;
+				const key = e.originalItem.value.data.toString();
+				// Removing an override restores the default, but renaming it replaces the default.
+				const disableDefault = e.type === 'remove' ? e.originalItem.isDefault : Object.hasOwn(template.context.defaultValue, key);
+				if (disableDefault) {
+					newValue[key] = false;
 				} else {
-					delete newValue[e.originalItem.value.data.toString()];
+					delete newValue[key];
 				}
 			}
 
 			// then add the new or updated entry, if present
 			if (e.type === 'change' || e.type === 'add' || e.type === 'move') {
-				if (e.newItem.value.data.toString() in template.context.defaultValue && !e.newItem.sibling) {
+				const key = e.newItem.value.data.toString();
+				if (Object.hasOwn(template.context.defaultValue, key) && !e.newItem.sibling) {
 					// add a default by deleting its override
-					delete newValue[e.newItem.value.data.toString()];
+					delete newValue[key];
 				} else {
-					newValue[e.newItem.value.data.toString()] = e.newItem.sibling ? { when: e.newItem.sibling } : true;
+					newValue[key] = e.newItem.sibling ? { when: e.newItem.sibling } : true;
 				}
 			}
 
@@ -2238,7 +2249,7 @@ export class SettingTreeRenderers extends Disposable {
 		this.settingActions = [
 			new Action('settings.resetSetting', localize('resetSettingLabel', "Reset Setting"), undefined, undefined, async context => {
 				if (context instanceof SettingsTreeSettingElement) {
-					if (!context.isUntrusted) {
+					if (!context.isUntrusted && !context.isAgentsReadOnly) {
 						this._onDidChangeSetting.fire({
 							key: context.setting.key,
 							value: undefined,
@@ -2628,7 +2639,7 @@ class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupCh
 	}
 }
 
-export class NonCollapsibleObjectTreeModel<T> extends ObjectTreeModel<T> {
+class NonCollapsibleObjectTreeModel<T> extends ObjectTreeModel<T> {
 	override isCollapsible(element: T): boolean {
 		return false;
 	}

@@ -1,20 +1,20 @@
 { lib, stdenv, cctools, fetchurl, krb5, nodejs, python3, git, pkg-config, jq, unzip, sqlite, zstd, cacert, tools, src, pnpmDeps, languages, pdf, icon, revision }:
 let
   electron = fetchurl {
-    url = "https://github.com/electron/electron/releases/download/v43.8.13/electron-v43.8.13-darwin-arm64.zip";
-    sha256 = "82ed76b2e3e1c8c670e135e081aa6e3b72015e72b3829cc88427c272e5489d5e";
+    url = "https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-darwin-arm64.zip";
+    sha256 = "4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e";
   };
   electronHeaders = fetchurl {
-    url = "https://electronjs.org/headers/v43.8.13/node-v43.8.13-headers.tar.gz";
-    hash = "sha256-g+d94DHa05wCOotQFJuTgrQ9ryDs+qKRqMvNAuo0rhw=";
+    url = "https://electronjs.org/headers/v45.8.2/node-v45.8.2-headers.tar.gz";
+    hash = "sha256-wvkj747WjPY0VQa1TYUBgmerlRCXb0+Y5zohuKyz45M=";
   };
   nodeHeaders = fetchurl {
-    url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-headers.tar.gz";
-    sha256 = "bc93bde109befc916a62348caae708a48f9550150d786398fea2d773607c18da";
+    url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-headers.tar.gz";
+    sha256 = "9e81fcb5095901cc019d786c8e7042f7e341937b378cb00f6aaa2d5dc5695d8c";
   };
   electronTypes = fetchurl {
-    url = "https://github.com/electron/electron/releases/download/v43.8.13/electron.d.ts";
-    hash = "sha256-1DL9VpCgU8jg2C9SiXTQ222+OO64Z/35Vqy45wGxF7Q=";
+    url = "https://github.com/electron/electron/releases/download/v45.8.2/electron.d.ts";
+    hash = "sha256-pdLo7oU4Yy8Av8zKZ8fSRU8tqYBDUvasaQ4iyfHbgVE=";
   };
   ripgrep = fetchurl {
     url = "https://github.com/microsoft/ripgrep-prebuilt/releases/download/v15.0.1/ripgrep-v15.0.1-aarch64-apple-darwin.tar.gz";
@@ -82,21 +82,21 @@ stdenv.mkDerivation {
     export HOME="$TMPDIR/home"
     export XDG_CACHE_HOME="$HOME/.cache"
     export npm_config_devdir="$TMPDIR/node-gyp"
-    export PAPERLIGHT_ELECTRON_ARCHIVE="$TMPDIR/electron-v43.8.13-darwin-arm64.zip"
+    export PAPERLIGHT_ELECTRON_ARCHIVE="$TMPDIR/electron-v45.8.2-darwin-arm64.zip"
     cp ${electron} "$PAPERLIGHT_ELECTRON_ARCHIVE"
-    mkdir -p "$HOME" "$TMPDIR/pnpm-store" "$npm_config_devdir/43.8.13" "$npm_config_devdir/24.22.3"
+    mkdir -p "$HOME" "$TMPDIR/pnpm-store" "$npm_config_devdir/45.8.2" "$npm_config_devdir/24.23.0"
     tar --zstd -xf ${pnpmDeps}/pnpm-store.tar.zst -C "$TMPDIR/pnpm-store"
     chmod -R u+w "$TMPDIR/pnpm-store"
     if test -f "$TMPDIR/pnpm-store/v11/index.db.sql"; then
       sqlite3 "$TMPDIR/pnpm-store/v11/index.db" < "$TMPDIR/pnpm-store/v11/index.db.sql"
     fi
     export pnpm_config_store_dir="$TMPDIR/pnpm-store"
-    tar -xzf ${electronHeaders} --strip-components=1 -C "$npm_config_devdir/43.8.13"
-    tar -xzf ${nodeHeaders} --strip-components=1 -C "$npm_config_devdir/24.22.3"
+    tar -xzf ${electronHeaders} --strip-components=1 -C "$npm_config_devdir/45.8.2"
+    tar -xzf ${nodeHeaders} --strip-components=1 -C "$npm_config_devdir/24.23.0"
     chmod -R u+w "$npm_config_devdir"
-    cp -R build/npm/headers/. "$npm_config_devdir/43.8.13/include/node/"
-    printf '11\n' > "$npm_config_devdir/43.8.13/installVersion"
-    printf '11\n' > "$npm_config_devdir/24.22.3/installVersion"
+    cp -R build/npm/headers/. "$npm_config_devdir/45.8.2/include/node/"
+    printf '11\n' > "$npm_config_devdir/45.8.2/installVersion"
+    printf '11\n' > "$npm_config_devdir/24.23.0/installVersion"
     mkdir -p "$TMPDIR/bin"
     ln -s ${nodejs}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js "$TMPDIR/bin/node-gyp"
     ln -s ${stdenv.cc}/bin/clang "$TMPDIR/bin/gcc"
@@ -108,8 +108,7 @@ stdenv.mkDerivation {
     substituteInPlace build/lib/date.ts \
       --replace-fail 'return new Date().toISOString();' 'return new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString();'
     substituteInPlace build/gulpfile.vscode.ts \
-      --replace-fail $'\t\t\tcompileCopilotExtensionBuildTask,' $'\t\t\t...(process.env.PAPERLIGHT_DISABLE_AI ? [] : [compileCopilotExtensionBuildTask]),' \
-      --replace-fail 'prepareCopilotRipgrepShimTask(platform, arch, destinationFolderName)' '...(process.env.PAPERLIGHT_DISABLE_AI ? [] : [prepareCopilotRipgrepShimTask(platform, arch, destinationFolderName)])'
+      --replace-fail $'\t\t\tcompileCopilotExtensionBuildTask,' $'\t\t\t...(process.env.PAPERLIGHT_DISABLE_AI ? [] : [compileCopilotExtensionBuildTask]),'
     git init -q
     pnpm install --offline --frozen-lockfile
     substituteInPlace build/lib/electron.ts \
