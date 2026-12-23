@@ -12,6 +12,8 @@
 -import './contrib/sessions/providers/remoteAgentHost/browser/editorCloudSandboxPorts.contribution.js';
 @@ -308 +305,0 @@
 -import './contrib/github/browser/githubLinkPresentation.contribution.js';
+@@ -430 +426,0 @@
+-import './contrib/welcomeOnboarding/browser/welcomeOnboarding.contribution.js';
 --- a/src/vs/workbench/workbench.desktop.main.ts
 +++ b/src/vs/workbench/workbench.desktop.main.ts
 @@ -211 +210,0 @@
@@ -43,3 +45,50 @@
 @@ -566 +566 @@
 -					description: localize('gettingStarted.scm.description.interpolated', "No more looking up Git commands! Git and GitHub workflows are seamlessly integrated.\n{0}", Button(localize('openSCM', "Open Source Control"), 'command:workbench.view.scm')),
 +					description: localize('gettingStarted.scm.description.interpolated', "Review changes and commit files with Git.\n{0}", Button(localize('openSCM', "Open Source Control"), 'command:workbench.view.scm')),
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/startupPage.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/startupPage.ts
+@@ -39,4 +38,0 @@
+-import { isWeb } from '../../../../base/common/platform.js';
+-import { IOnboardingService } from '../../welcomeOnboarding/common/onboardingService.js';
+-import { ONBOARDING_STORAGE_KEY } from '../../welcomeOnboarding/common/onboardingTypes.js';
+-import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
+@@ -103,2 +98,0 @@
+-		@IOnboardingService private readonly onboardingService: IOnboardingService,
+-		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
+@@ -111 +104,0 @@
+-		this.tryShowOnboarding();
+@@ -257,34 +249,0 @@
+-
+-	private tryShowOnboarding(): void {
+-		if (this.environmentService.skipWelcome) {
+-			return; // skip welcome flag is set
+-		}
+-
+-		if (isWeb) {
+-			return; // not supported on web (e.g. codespaces, github.dev)
+-		}
+-
+-		if (!this.configurationService.getValue<boolean>('workbench.welcomePage.experimentalOnboarding')) {
+-			return; // experimental onboarding is disabled
+-		}
+-
+-		if (this.chatEntitlementService.sentiment.hidden) {
+-			return; // AI features are hidden, do not show AI-focused onboarding
+-		}
+-
+-		if (!this.storageService.isNew(StorageScope.APPLICATION)) {
+-			return; // only show onboarding for new users who have never used the product before
+-		}
+-
+-		if (this.storageService.getBoolean(ONBOARDING_STORAGE_KEY, StorageScope.APPLICATION)) {
+-			return; // onboarding already completed
+-		}
+-
+-		// Show the onboarding overlay on top of the welcome page
+-		this.onboardingService.show();
+-
+-		// Mark onboarding as completed when dismissed
+-		this._register(this.onboardingService.onDidDismiss(() => {
+-			this.storageService.store(ONBOARDING_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
+-		}));
+-	}
