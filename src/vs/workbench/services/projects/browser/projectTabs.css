@@ -7,7 +7,11 @@
 }
 
 .paperlight-project-tabs {
-	flex: 0 1 auto;
+	flex: 1 1 0;
+}
+
+.paperlight-project-tabs > .paperlight-project-tab {
+	flex: 0 0 clamp(100px, 9vw, 140px);
 }
 
 .paperlight-project-add {

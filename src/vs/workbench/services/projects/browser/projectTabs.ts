@@ -55,6 +55,7 @@ export class ProjectTabs extends Disposable {
 
 	private render(): void {
 		const hadFocus = this.tabs.contains(this.tabs.ownerDocument.activeElement);
+		const scrollLeft = this.tabs.scrollLeft;
 		this.items.clear();
 		clearNode(this.tabs);
 		for (const project of this.projects.projects) {
@@ -152,10 +153,11 @@ export class ProjectTabs extends Disposable {
 				}
 			}));
 			this.items.add(addDisposableListener(this.tabs.ownerDocument, 'pointercancel', () => { origin = undefined; clearDrag(); }));
-			if (selected) {
-				revealNavigationTab(this.tabs);
-				if (hadFocus) { tab.focus(); }
-			}
+		}
+		this.tabs.scrollLeft = scrollLeft;
+		revealNavigationTab(this.tabs);
+		if (hadFocus) {
+			this.tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
 		}
 	}
 }

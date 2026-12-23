@@ -10,18 +10,18 @@
 }
 
 .monaco-workbench .part.statusbar.paperlight-bottom-navigation > .left-items {
-	flex: 0 1 auto;
+	flex: 0 1 min(23%, 320px);
 	min-width: 0;
-	max-width: 30%;
 	height: 32px;
 	align-items: center;
 	overflow: hidden;
 }
 
 .monaco-workbench .part.statusbar.paperlight-bottom-navigation > .right-items {
-	flex: 0 1 auto;
+	flex: 0 1 min(32%, 480px);
 	min-width: 0;
-	max-width: 50%;
+	align-content: flex-start;
+	overflow: hidden;
 	height: 32px;
 	align-items: center;
 }
@@ -57,8 +57,8 @@
 }
 
 .paperlight-bottom-projects {
-	flex: 1 1 160px;
-	min-width: 118px;
+	flex: 1 0 min(24%, 240px);
+	min-width: 0;
 	height: 28px;
 }
 
@@ -82,10 +82,26 @@
 	box-sizing: border-box;
 }
 
+.modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child {
+	margin-left: var(--modern-ui-connected-tab-shoulder-radius);
+}
+
+.modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child.active:not(.connected-tab-upper-row) > :is(.tab-fill, .tab-connected-edge) {
+	border-top-left-radius: var(--modern-ui-connected-tab-cap-radius);
+	border-left-width: var(--vscode-strokeThickness);
+}
+
+.modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child.active:not(.connected-tab-upper-row) > .tab-connected-edge {
+	border-left-color: var(--modern-ui-connected-tab-border);
+}
+
+.modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child.active:not(.connected-tab-upper-row) > .tab-fill::before {
+	content: '';
+}
+
 @media (max-width: 1000px) {
 	.paperlight-layout-controls { display: none; }
 	.paperlight-layout-menu { display: block; }
-	.monaco-workbench .part.statusbar.paperlight-bottom-navigation > .left-items { max-width: 25%; }
 }
 
 .paperlight-bottom-workbench .part.sidebar > .title > .title-label {
