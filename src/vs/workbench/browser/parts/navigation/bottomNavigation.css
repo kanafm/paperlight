@@ -83,7 +83,7 @@
 }
 
 .modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child {
-	margin-left: var(--modern-ui-connected-tab-shoulder-radius);
+	margin-inline-start: var(--modern-ui-connected-tab-shoulder-radius) !important;
 }
 
 .modern-ui-tabs.modern-ui-connected-editor-tabs.monaco-workbench .part.editor > .content .editor-group-container > .title.tabs.paperlight-window-inset .tabs-container > .tab:first-child.active:not(.connected-tab-upper-row) > :is(.tab-fill, .tab-connected-edge) {
