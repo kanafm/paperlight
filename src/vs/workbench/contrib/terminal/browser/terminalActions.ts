@@ -50,6 +50,8 @@ import { editorGroupToColumn } from '../../../services/editor/common/editorGroup
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, AUX_WINDOW_GROUP, IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+import { ExplorerFolderContext } from '../../files/common/files.js';
+import { IProjectNavigationService, newProjectTerminalCommand, projectNavigationEnabled } from '../../../services/projects/common/projectNavigation.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { accessibleViewCurrentProviderId, accessibleViewIsShown, accessibleViewOnLastLine } from '../../accessibility/browser/accessibilityConfiguration.js';
@@ -583,13 +585,50 @@ class TerminalEditorTabContextMenuAdapter implements IEditorTabContextMenuAdapte
 	}
 }
 
+function projectTerminalLocation(groups: IEditorGroupsService) {
+	return { viewColumn: editorGroupToColumn(groups, groups.activeGroup) };
+}
+
+function activeProjectFolder(accessor: ServicesAccessor): URI | undefined {
+	return projectNavigationEnabled ? accessor.get(IProjectNavigationService).active?.uri : undefined;
+}
+
 export function registerTerminalActions() {
+	if (projectNavigationEnabled) {
+		registerTerminalAction({
+			id: newProjectTerminalCommand,
+			title: localize2('openInTerminalTab', 'Open in Terminal Tab'),
+			f1: false,
+			menu: {
+				id: MenuId.ExplorerContext,
+				group: 'navigation',
+				order: 29,
+				when: ContextKeyExpr.and(ExplorerFolderContext, ResourceContextKey.Scheme.isEqualTo(Schemas.file))
+			},
+			run: async (c, accessor, resource) => {
+				const cwd = toOptionalUri(resource);
+				const folder = cwd && accessor.get(IWorkspaceContextService).getWorkspaceFolder(cwd);
+				if (!cwd || !folder) {
+					return;
+				}
+				const projects = accessor.get(IProjectNavigationService);
+				const groups = accessor.get(IEditorGroupsService);
+				if (projects.active?.uri.toString() !== folder.uri.toString()) {
+					await projects.select(folder.uri);
+				}
+				if (projects.active?.uri.toString() === folder.uri.toString()) {
+					await c.service.createAndFocusTerminal({ cwd, location: projectTerminalLocation(groups) });
+				}
+			}
+		});
+	}
+
 	registerTerminalAction({
 		id: TerminalCommandId.NewInActiveWorkspace,
 		title: localize2('workbench.action.terminal.newInActiveWorkspace', 'Create New Terminal (In Active Workspace)'),
-		run: async (c) => {
+		run: async (c, accessor) => {
 			if (c.service.isProcessSupportRegistered) {
-				const instance = await c.service.createTerminal({ location: c.configService.defaultLocation });
+				const instance = await c.service.createTerminal({ cwd: activeProjectFolder(accessor), location: c.configService.defaultLocation });
 				if (!instance) {
 					return;
 				}
@@ -605,11 +644,11 @@ export function registerTerminalActions() {
 	registerTerminalAction({
 		id: TerminalCommandId.CreateTerminalEditor,
 		title: localize2('workbench.action.terminal.createTerminalEditor', 'Create New Terminal in Editor Area'),
-		run: async (c, _, args) => {
+		run: async (c, accessor, args) => {
 			function isCreateTerminalOptions(obj: unknown): obj is ICreateTerminalOptions {
 				return isObject(obj) && 'location' in obj;
 			}
-			const options = isCreateTerminalOptions(args) ? args : { location: { viewColumn: ACTIVE_GROUP } };
+			const options = isCreateTerminalOptions(args) ? args : { cwd: activeProjectFolder(accessor), location: { viewColumn: ACTIVE_GROUP } };
 			const instance = await c.service.createTerminal(options);
 			await instance.focusWhenReady();
 		}
@@ -619,14 +658,10 @@ export function registerTerminalActions() {
 		id: TerminalCommandId.CreateTerminalEditorSameGroup,
 		title: localize2('workbench.action.terminal.createTerminalEditor', 'Create New Terminal in Editor Area'),
 		f1: false,
-		run: async (c, accessor, args) => {
-			// Force the editor into the same editor group if it's locked. This command is only ever
-			// called when a terminal is the active editor
-			const editorGroupsService = accessor.get(IEditorGroupsService);
+		run: async (c, accessor) => {
 			const instance = await c.service.createTerminal({
-				location: {
-					viewColumn: editorGroupToColumn(editorGroupsService, editorGroupsService.activeGroup),
-				}
+				cwd: activeProjectFolder(accessor),
+				location: projectTerminalLocation(accessor.get(IEditorGroupsService))
 			});
 			await instance.focusWhenReady();
 		}
@@ -635,8 +670,9 @@ export function registerTerminalActions() {
 	registerTerminalAction({
 		id: TerminalCommandId.CreateTerminalEditorSide,
 		title: localize2('workbench.action.terminal.createTerminalEditorSide', 'Create New Terminal in Editor Area to the Side'),
-		run: async (c) => {
+		run: async (c, accessor) => {
 			const instance = await c.service.createTerminal({
+				cwd: activeProjectFolder(accessor),
 				location: { viewColumn: SIDE_GROUP }
 			});
 			await instance.focusWhenReady();
@@ -1813,7 +1849,8 @@ export function refreshTerminalActions(detectedProfiles: ITerminalProfile[]): ID
 			}
 
 			const folders = workspaceContextService.getWorkspace().folders;
-			if (folders.length > 1) {
+			cwd = projectNavigationEnabled ? options?.cwd ?? activeProjectFolder(accessor) : undefined;
+			if (!cwd && folders.length > 1) {
 				// multi-root workspace, create root picker
 				const options: IPickOptions<IQuickPickItem> = {
 					placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', "Select current working directory for new terminal")
@@ -1860,6 +1897,11 @@ export async function createNewTerminal(c: ITerminalServicesCollection, accessor
 
 	if (c.service.isProcessSupportRegistered) {
 		eventOrOptions = !eventOrOptions || isMouseEvent(eventOrOptions) ? {} : eventOrOptions;
+
+		const project = activeProjectFolder(accessor);
+		if (project && !eventOrOptions.cwd && !eventOrOptions.config) {
+			eventOrOptions = { ...eventOrOptions, cwd: project, location: eventOrOptions.location ?? projectTerminalLocation(editorGroupsService) };
+		}
 
 		if (isAuxiliaryWindow(getActiveWindow()) && !eventOrOptions.location) {
 			eventOrOptions.location = { viewColumn: editorGroupToColumn(editorGroupsService, editorGroupsService.activeGroup) };

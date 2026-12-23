@@ -6,6 +6,7 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { Event } from '../../../../base/common/event.js';
 import { localize } from '../../../../nls.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
+import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IProjectNavigationService } from '../../../services/projects/common/projectNavigation.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -50,7 +51,7 @@ class CompactNavigation extends Disposable {
 		this._register(navigation.registerPanelProvider(TERMINAL_VIEW_ID, {
 			onDidChange: Event.any(Event.map(groups.onDidChangeInstances, () => undefined), Event.map(groups.onDidChangeActiveInstance, () => undefined), Event.map(terminals.onAnyInstanceTitleChange, () => undefined)),
 			getToolbarActions: () => [
-				toAction({ id: TerminalCommandId.New, label: localize('newTerminal', "New Terminal"), class: ThemeIcon.asClassName(Codicon.add), run: () => commands.executeCommand(TerminalCommandId.New) }),
+				toAction({ id: TerminalCommandId.New, label: localize('newTerminal', "New Terminal"), class: ThemeIcon.asClassName(Codicon.add), run: () => commands.executeCommand(TerminalCommandId.New, { location: TerminalLocation.Panel }) }),
 				toAction({ id: TerminalCommandId.Kill, label: localize('killTerminal', "Kill Terminal"), class: ThemeIcon.asClassName(Codicon.trash), enabled: !!groups.activeInstance, run: () => groups.activeInstance ? terminals.safeDisposeTerminal(groups.activeInstance) : Promise.resolve() })
 			],
 			getTabActions: () => groups.instances.map((instance, index) => ({ ...toAction({

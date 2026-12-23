@@ -5,6 +5,8 @@ import product from '../../../../platform/product/common/product.js';
 
 export const projectNavigationEnabled = product.nameShort === 'Paperlight';
 
+export const newProjectTerminalCommand = 'paperlight.projects.newTerminal';
+
 export interface IProject {
 	readonly uri: URI;
 	name: string;

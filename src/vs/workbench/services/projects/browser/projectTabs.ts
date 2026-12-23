@@ -7,7 +7,8 @@ import { localize } from '../../../../nls.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProjectNavigationService } from '../common/projectNavigation.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { IProjectNavigationService, newProjectTerminalCommand } from '../common/projectNavigation.js';
 import { ProjectWheel } from '../common/projectWheel.js';
 import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 
@@ -20,6 +21,7 @@ export class ProjectTabs extends Disposable {
 	constructor(
 		parent: HTMLElement,
 		@IProjectNavigationService private readonly projects: IProjectNavigationService,
+		@ICommandService private readonly commands: ICommandService,
 		@IContextMenuService private readonly menus: IContextMenuService,
 		@IHoverService private readonly hover: IHoverService,
 		@INotificationService private readonly notifications: INotificationService
@@ -113,6 +115,7 @@ export class ProjectTabs extends Disposable {
 				this.menus.showContextMenu({
 					getAnchor: () => ({ x: event.clientX, y: event.clientY }),
 					getActions: () => [
+						actions.add(new Action(newProjectTerminalCommand, localize('newTerminal', "New Terminal"), undefined, true, () => this.commands.executeCommand(newProjectTerminalCommand, project.uri))),
 						actions.add(new Action('renameProject', localize('renameProject', "Rename Project"), undefined, true, () => this.projects.rename(project.uri))),
 						actions.add(new Action('closeProject', localize('closeProjectAction', "Close Project"), undefined, true, () => this.projects.close(project.uri)))
 					],

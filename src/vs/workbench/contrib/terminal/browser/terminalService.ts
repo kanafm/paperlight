@@ -39,6 +39,7 @@ import { IRemoteTerminalAttachTarget, IStartExtensionTerminalRequest, ITerminalP
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { columnToEditorGroup } from '../../../services/editor/common/editorGroupColumn.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
+import { IProjectNavigationService, projectNavigationEnabled } from '../../../services/projects/common/projectNavigation.js';
 import { ACTIVE_GROUP, ACTIVE_GROUP_TYPE, AUX_WINDOW_GROUP, AUX_WINDOW_GROUP_TYPE, IEditorService, SIDE_GROUP, SIDE_GROUP_TYPE } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -1118,6 +1119,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	async createAndFocusTerminal(options?: ICreateTerminalOptions): Promise<ITerminalInstance> {
+		if (projectNavigationEnabled && !options?.cwd && typeof options?.location === 'object' && hasKey(options.location, { viewColumn: true })) {
+			const cwd = this._instantiationService.invokeFunction(accessor => accessor.get(IProjectNavigationService).active?.uri);
+			options = { ...options, cwd };
+		}
 		const instance = await this.createTerminal(options);
 		this.setActiveInstance(instance);
 		await instance.focusWhenReady();

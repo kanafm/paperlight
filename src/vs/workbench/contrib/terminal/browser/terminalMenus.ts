@@ -840,7 +840,7 @@ export function getTerminalActionBarArgs(location: ITerminalLocationOptions, pro
 		location = { viewColumn: ACTIVE_GROUP };
 	}
 
-	dropdownActions.push(disposableStore.add(new Action(TerminalCommandId.New, terminalStrings.new, undefined, true, () => terminalService.createAndFocusTerminal())));
+	dropdownActions.push(disposableStore.add(new Action(TerminalCommandId.New, terminalStrings.new, undefined, true, () => terminalService.createAndFocusTerminal({ location }))));
 	dropdownActions.push(disposableStore.add(new Action(TerminalCommandId.NewInNewWindow, terminalStrings.newInNewWindow.value, undefined, true, () => terminalService.createAndFocusTerminal({
 		location: {
 			viewColumn: AUX_WINDOW_GROUP,
