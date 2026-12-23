@@ -1,0 +1,45 @@
+--- a/build/lib/extensions.ts
++++ b/build/lib/extensions.ts
+@@ -361,1 +361,3 @@
+ const excludedExtensions = [
++	'github',
++	'tunnel-forwarding',
+--- a/src/vs/workbench/workbench.common.main.ts
++++ b/src/vs/workbench/workbench.common.main.ts
+@@ -262 +261,0 @@
+-import './contrib/sessions/browser/openOn/sessionOpenOn.contribution.js';
+@@ -265 +263,0 @@
+-import './contrib/sessions/providers/remoteAgentHost/browser/editorCloudSandboxPorts.contribution.js';
+@@ -308 +305,0 @@
+-import './contrib/github/browser/githubLinkPresentation.contribution.js';
+--- a/src/vs/workbench/workbench.desktop.main.ts
++++ b/src/vs/workbench/workbench.desktop.main.ts
+@@ -211 +210,0 @@
+-import './contrib/remoteTunnel/electron-browser/remoteTunnel.contribution.js';
+@@ -215 +213,0 @@
+-import './contrib/chat/electron-browser/tunnelHost.contribution.js';
+@@ -218 +215,0 @@
+-import './contrib/sessions/electron-browser/shareThisComputer.contribution.js';
+--- a/src/vs/workbench/contrib/chat/browser/remoteAgentHost/remoteAgentHost.contribution.ts
++++ b/src/vs/workbench/contrib/chat/browser/remoteAgentHost/remoteAgentHost.contribution.ts
+@@ -21 +20,0 @@
+-import { EditorCloudSandboxContribution } from './editorCloudSandboxContribution.js';
+@@ -24 +22,0 @@
+-import './missionControlEnvironmentActions.js';
+@@ -34,7 +31,0 @@
+-
+-class MissionControlContribution {
+-	static readonly ID = 'workbench.contrib.missionControl';
+-	constructor(
+-		@IMissionControlSharingService _sharingService: IMissionControlSharingService,
+-	) { }
+-}
+@@ -56 +46,0 @@
+-registerWorkbenchContribution2(EditorCloudSandboxContribution.ID, EditorCloudSandboxContribution, WorkbenchPhase.AfterRestored);
+@@ -58 +47,0 @@
+-registerWorkbenchContribution2(MissionControlContribution.ID, MissionControlContribution, WorkbenchPhase.AfterRestored);
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/common/gettingStartedContent.ts
+@@ -566 +566 @@
+-					description: localize('gettingStarted.scm.description.interpolated', "No more looking up Git commands! Git and GitHub workflows are seamlessly integrated.\n{0}", Button(localize('openSCM', "Open Source Control"), 'command:workbench.view.scm')),
++					description: localize('gettingStarted.scm.description.interpolated', "Review changes and commit files with Git.\n{0}", Button(localize('openSCM', "Open Source Control"), 'command:workbench.view.scm')),

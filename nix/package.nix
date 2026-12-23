@@ -56,7 +56,7 @@ stdenv.mkDerivation {
   pname = "paperlight";
   version = (builtins.fromJSON (builtins.readFile ../package.json)).version;
   inherit src;
-  patches = [ ./product-defaults.patch ./markdown-editor.patch ./navigation-defaults.patch ];
+  patches = [ ./product-defaults.patch ./markdown-editor.patch ./navigation-defaults.patch ./local-workflows.patch ];
   nativeBuildInputs = [ tools.node tools.pnpm cctools python3 git pkg-config jq unzip sqlite zstd cacert ];
   buildInputs = [ krb5 ];
   dontFixup = true;
@@ -114,7 +114,7 @@ stdenv.mkDerivation {
     substituteInPlace build/lib/electron.ts \
       --replace-fail 'return fetch(url);' 'return new Response(await fs.promises.readFile(process.env.PAPERLIGHT_ELECTRON_ARCHIVE!));'
     jq --argjson extensions '${builtins.toJSON extensions}' --argjson defaults '${builtins.toJSON defaults}' \
-      '.configurationDefaults = $defaults | .useInMemorySecretStorage = true | .builtInExtensions = $extensions | .nameShort = "Paperlight" | .nameLong = "Paperlight" | .applicationName = "paperlight" | .dataFolderName = ".paperlight" | .sharedDataFolderName = ".paperlight-shared" | .darwinBundleIdentifier = "org.paperlight.editor" | .urlProtocol = "paperlight"' \
+      'del(.defaultChatAgent, .reportIssueUrl) | .configurationDefaults = $defaults | .useInMemorySecretStorage = true | .builtInExtensions = $extensions | .nameShort = "Paperlight" | .nameLong = "Paperlight" | .applicationName = "paperlight" | .dataFolderName = ".paperlight" | .sharedDataFolderName = ".paperlight-shared" | .darwinBundleIdentifier = "org.paperlight.editor" | .urlProtocol = "paperlight"' \
       product.json > product.json.tmp
     mv product.json.tmp product.json
     substituteInPlace build/lib/builtInExtensions.ts \
