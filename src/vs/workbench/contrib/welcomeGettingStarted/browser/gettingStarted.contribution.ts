@@ -122,11 +122,9 @@ registerAction2(class extends Action2 {
 
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(GettingStartedInput.ID, GettingStartedInputSerializer);
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		projectNavigationEnabled ? PaperlightWelcome : GettingStartedPage,
-		GettingStartedPage.ID,
-		localize('welcome', "Welcome")
-	),
+	projectNavigationEnabled
+		? EditorPaneDescriptor.create(PaperlightWelcome, GettingStartedPage.ID, localize('welcome', "Welcome"))
+		: EditorPaneDescriptor.create(GettingStartedPage, GettingStartedPage.ID, localize('welcome', "Welcome")),
 	[
 		new SyncDescriptor(GettingStartedInput)
 	]

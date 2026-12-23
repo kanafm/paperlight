@@ -3,7 +3,6 @@ import { observeNavigationTabs, revealNavigationTab } from '../../../services/pr
 import { ProjectWheel } from '../../../services/projects/common/projectWheel.js';
 import { $, append, addDisposableListener, EventType } from '../../../../base/browser/dom.js';
 import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
-import { AnchorPosition } from '../../../../base/browser/ui/contextview/contextview.js';
 import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 import { IAction, Separator, SubmenuAction, toAction } from '../../../../base/common/actions.js';
 import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -117,7 +116,6 @@ class PaneNavigationService extends Disposable implements IPaneNavigationService
 			getAnchor: () => anchor,
 			getActions: () => actions,
 			getActionsContext: () => active instanceof PaneComposite ? active.getActionsContext() : undefined,
-			anchorPosition: location === ViewContainerLocation.Sidebar ? AnchorPosition.ABOVE : AnchorPosition.BELOW,
 			onHide: cancelled => {
 				anchor.setAttribute('aria-expanded', 'false');
 				if (cancelled) { anchor.focus(); }
